@@ -1,0 +1,306 @@
+---
+sidebar_position: 5
+description: How to implement and use the Weather Dashboard component
+---
+
+# Weather Dashboard
+
+A comprehensive weather dashboard component that fetches real-time weather data and displays current conditions along with a 7-day forecast.
+
+## Features
+
+The Weather Dashboard includes the following features:
+
+- **Real-time weather data** from OpenWeatherMap API
+- **Current weather conditions** including temperature, humidity, wind speed, and weather description
+- **7-day weather forecast** with high/low temperatures for each day
+- **City search functionality** to view weather for any location worldwide
+- **Responsive design** that works on desktop and mobile devices
+- **Temperature unit toggle** between Celsius and Fahrenheit
+- **Interactive charts** using Chart.js to visualize the forecast
+- **Local storage** to remember the last searched city
+- **Error handling** for API failures and invalid city searches
+
+## Quick Start
+
+### 1. Obtain an API Key
+
+First, you need to get an API key from [OpenWeatherMap](https://openweathermap.org/api):
+
+1. Visit [OpenWeatherMap](https://openweathermap.org/api)
+2. Sign up for a free account
+3. Navigate to the API keys section
+4. Generate a new API key
+5. Copy the API key for use in your application
+
+### 2. Environment Configuration
+
+Create a `.env.local` file in your project root and add your API key:
+
+```bash title=".env.local"
+REACT_APP_WEATHER_API_KEY=your_api_key_here
+```
+
+:::note
+Make sure to replace `your_api_key_here` with your actual OpenWeatherMap API key.
+:::
+
+### 3. Install Dependencies
+
+The Weather Dashboard requires Chart.js for data visualization:
+
+```bash npm2yarn
+npm install chart.js
+```
+
+### 4. Basic Usage
+
+Import and use the WeatherDashboard component in your React application:
+
+```tsx title="src/pages/weather.tsx"
+import React from 'react';
+import Layout from '@theme/Layout';
+import WeatherDashboard from '@site/src/components/WeatherDashboard';
+
+export default function Weather(): JSX.Element {
+  return (
+    <Layout
+      title="Weather Dashboard"
+      description="Real-time weather information and 7-day forecast"
+    >
+      <main>
+        <WeatherDashboard />
+      </main>
+    </Layout>
+  );
+}
+```
+
+## Component Structure
+
+The Weather Dashboard is composed of several sub-components:
+
+### Main Components
+
+- **`WeatherDashboard.tsx`** - Main container component
+- **`CurrentWeather.tsx`** - Displays current weather conditions
+- **`WeatherForecast.tsx`** - Shows 7-day forecast
+- **`CitySearch.tsx`** - Search input for city selection
+- **`TemperatureToggle.tsx`** - Switch between Celsius and Fahrenheit
+- **`WeatherChart.tsx`** - Interactive chart visualization
+
+### Type Definitions
+
+```tsx title="types.ts"
+export interface WeatherData {
+  city: string;
+  country: string;
+  temperature: number;
+  description: string;
+  humidity: number;
+  windSpeed: number;
+  icon: string;
+}
+
+export interface ForecastData {
+  date: Date;
+  high: number;
+  low: number;
+  description: string;
+  icon: string;
+}
+```
+
+## API Integration
+
+The dashboard integrates with the OpenWeatherMap API using two endpoints:
+
+### Current Weather
+
+```javascript
+const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+```
+
+### 7-Day Forecast
+
+```javascript
+const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+```
+
+## Customization
+
+### Styling
+
+The component uses CSS modules for styling. You can customize the appearance by modifying the `styles.module.css` file:
+
+```css title="styles.module.css"
+.weatherDashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.currentWeather {
+  background: linear-gradient(135deg, var(--ifm-color-primary-lightest), var(--ifm-color-primary-lighter));
+  border-radius: 1rem;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+```
+
+### Props
+
+The main WeatherDashboard component accepts the following props:
+
+```tsx
+interface Props {
+  className?: string; // Additional CSS class names
+}
+```
+
+## Error Handling
+
+The dashboard includes comprehensive error handling:
+
+- **Invalid city names** - Shows user-friendly error message
+- **API failures** - Displays connection error with retry option
+- **Rate limiting** - Handles API rate limit exceeded errors
+- **Network issues** - Shows offline/network error message
+
+```tsx
+{error && (
+  <div className={styles.error}>
+    <span className={styles.errorIcon}>⚠️</span>
+    {error}
+  </div>
+)}
+```
+
+## Local Storage
+
+The dashboard automatically saves the last searched city to localStorage:
+
+```tsx
+// Save city to localStorage
+useEffect(() => {
+  localStorage.setItem('weather-dashboard-city', city);
+}, [city]);
+
+// Load last searched city on mount
+useEffect(() => {
+  const savedCity = localStorage.getItem('weather-dashboard-city');
+  if (savedCity) {
+    setCity(savedCity);
+  }
+}, []);
+```
+
+## Chart Visualization
+
+The dashboard uses Chart.js to create interactive temperature charts:
+
+```tsx
+const chartConfig = {
+  type: 'line',
+  data: {
+    labels: forecastDays,
+    datasets: [
+      {
+        label: 'High Temperature',
+        data: highTemperatures,
+        borderColor: '#ff6b6b',
+        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+      },
+      {
+        label: 'Low Temperature',
+        data: lowTemperatures,
+        borderColor: '#4ecdc4',
+        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+      },
+    ],
+  },
+};
+```
+
+## Responsive Design
+
+The dashboard is fully responsive and includes:
+
+- **Mobile-first approach** with flexible grid layouts
+- **Touch-friendly interfaces** for mobile devices
+- **Adaptive typography** that scales with screen size
+- **Flexible chart dimensions** that work on all devices
+
+### Breakpoints
+
+```css
+/* Tablet */
+@media (max-width: 768px) {
+  .weatherDashboard {
+    padding: 1rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.75rem;
+  }
+}
+```
+
+## Performance Optimization
+
+The dashboard includes several performance optimizations:
+
+- **Dynamic imports** for Chart.js to reduce bundle size
+- **Memoized components** to prevent unnecessary re-renders
+- **Debounced search** to limit API calls
+- **Local storage caching** for user preferences
+
+## Testing
+
+Test the weather dashboard with different scenarios:
+
+1. **Valid cities** - Try major cities like "London", "Tokyo", "New York"
+2. **Invalid cities** - Test error handling with non-existent city names
+3. **Network issues** - Test offline behavior
+4. **Different devices** - Verify responsive design on mobile and desktop
+
+## Troubleshooting
+
+### Common Issues
+
+#### API Key Issues
+- Ensure your API key is valid and active
+- Check that the environment variable is properly set
+- Verify the API key has not exceeded rate limits
+
+#### City Not Found
+- Try using the full city name
+- Include state/country for better accuracy (e.g., "Paris, France")
+- Check for typos in the city name
+
+#### Chart Not Displaying
+- Ensure Chart.js is properly installed
+- Check browser console for JavaScript errors
+- Verify the canvas element is being rendered
+
+## Live Demo
+
+Visit the [Weather Dashboard page](/weather) to see the component in action.
+
+## Contributing
+
+To contribute to the Weather Dashboard:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This component is licensed under the MIT License. See the LICENSE file for details.
